@@ -11,6 +11,7 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:#3a2422;font:15px/1.45 -apple-system,system-ui,sans-serif;color-scheme:light}
 .app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
 button,input,textarea{font:inherit}button{cursor:pointer;color:var(--g)}
+.credit{text-align:center;color:var(--mut);font-size:12px;padding:22px 0 4px}
 .gate{position:fixed;inset:0;z-index:3;background:var(--bg);overflow:auto}
 .gate>div{max-width:420px;margin:0 auto;padding:40px 22px}.gate input{display:block;width:100%;font-size:16px;padding:14px;margin-bottom:10px;border-radius:10px;border:1px solid #dccac3;background:#fff}
 .gate button{display:block;width:100%;min-height:48px;margin:8px 0;border-radius:13px;border:1px solid var(--g);background:#fff;font-weight:700}
@@ -216,6 +217,7 @@ function draw(){
     V.append(el('h2','Hoạt động gần đây'));
     for(const x of records.slice(0,5))V.append(box('card row',el('div',x.name.trim().split(/\s+/).pop()[0].toUpperCase(),'ava'),box('mid',el('b',x.name),el('div',x.event+' · '+x.date,'mut')),el('div',(x.direction==='Nhận'?'+':'-')+money(x.amount),'amt')));
     if(!records.length)V.append(empty());
+    V.append(el('div','Sáng tạo bởi: Thường Chou Entertainment','credit'));
   }else if(tab==='ledger'){
     V.append(el('h1','Sổ ghi chép'));
     for(const x of records){
