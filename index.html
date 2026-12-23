@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ nợ ân tình</title>
+<style>
+:root{--g:#7a1f24;--bg:#f8f3ee;--mut:#74605c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:#3a2422;font:15px/1.45 -apple-system,system-ui,sans-serif;color-scheme:light}
+.app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+button,input,textarea{font:inherit}button{cursor:pointer;color:var(--g)}
+.gate{position:fixed;inset:0;z-index:3;background:var(--bg);overflow:auto}
+.gate>div{max-width:420px;margin:0 auto;padding:40px 22px}.gate input{display:block;width:100%;font-size:16px;padding:14px;margin-bottom:10px;border-radius:10px;border:1px solid #dccac3;background:#fff}
+.gate button{display:block;width:100%;min-height:48px;margin:8px 0;border-radius:13px;border:1px solid var(--g);background:#fff;font-weight:700}
+.gate button.main{background:var(--g);color:#fff}.gate button.link{border:0;background:none;font-weight:400}
+#amsg{color:#a12b1c;min-height:22px}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div>
+<h1>♡ Sổ Nợ Ân Tình</h1>
+<p id="wait">Đang tải… Nếu chờ lâu, hãy kiểm tra mạng và tải lại trang.</p>
+<div id="login" hidden>
+<p class="mut" id="inapp" hidden>Bạn đang mở trong Zalo/Facebook. Để đăng nhập Google, hãy mở link bằng Safari hoặc Chrome.</p>
+<button type="button" id="google">Đăng nhập bằng Google</button>
+<p class="mut">Hoặc dùng email. Đặt mật khẩu riêng cho app này, đừng dùng mật khẩu Gmail.</p>
+<form id="auth">
+<input id="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
+<input id="pass" type="password" autocomplete="current-password" placeholder="Mật khẩu (ít nhất 6 ký tự)" aria-label="Mật khẩu">
+<button class="main">Đăng nhập</button>
+<button type="button" id="signup">Tạo tài khoản mới</button>
+<button type="button" class="link" id="reset">Quên mật khẩu?</button>
+</form>
+<div id="amsg" role="alert"></div>
+<p class="mut">Sổ của bạn được lưu trên Firebase. Người quản lý app có thể xem dữ liệu này.</p>
+</div>
+</div></div>
+<div class="app">
+<style>
+header{background:#fff;padding:16px 18px;border-bottom:1px solid #eee3dd}
+header b{display:block;font-size:20px;color:var(--g)}
+.mut{color:var(--mut);font-size:12px;margin-top:4px}
+main{flex:1;overflow:auto;padding:16px}
+h1{font-size:25px;color:var(--g);margin:0 0 16px}h2{font-size:18px;color:var(--g);margin:24px 0 12px}
+.sum{background:linear-gradient(140deg,#8e2a2c,#5c141c);box-shadow:0 8px 20px #5c141c40;color:#fff;border-radius:18px;padding:20px}
+.sum .mut{color:#f1cfc4}.big{font-size:29px;font-weight:800;margin:8px 0;overflow-wrap:anywhere}
+.two{display:flex;gap:10px;border-top:1px solid #a8575a;padding-top:12px;margin-top:12px}.two>div{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.bar{height:10px;border-radius:5px;background:#e9c27a;overflow:hidden;margin-top:14px}.two>div+div .mut::first-letter{color:#e9c27a}.two>div:first-child .mut::first-letter{color:#fff}
+.bar i{display:block;height:100%;background:#fff}
+.tiles{display:flex;gap:10px;margin-top:12px}.tiles .card{flex:1;margin:0;text-align:center}.tiles b{display:block;font-size:24px;color:var(--g)}
+.ev{display:flex;justify-content:space-between;gap:10px;font-weight:600}.track{height:7px;border-radius:4px;background:#f1e4de;margin-top:8px}.track i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8e2a2c,#c9783f)}
+.row{display:flex;align-items:center;gap:12px}.ava{flex:none;width:40px;height:40px;border-radius:50%;background:#f4e0da;color:var(--g);display:grid;place-items:center;font-weight:800}.row .mid{flex:1;min-width:0}.row .amt{margin:0;text-align:right}
+.tap{display:block;width:100%;border:0;text-align:left;color:inherit}
+.back{border:0;background:none;padding:0 0 12px;min-height:44px}
+.card label{display:block;font-size:13px;font-weight:700;color:var(--g);margin:10px 0 4px}
+.primary.wide{width:100%;margin:6px 0}.photo{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#f4e0da;color:var(--g);display:grid;place-items:center;font-size:48px;margin:0 auto 12px}
+.pick{background:#fff;border:1px solid var(--g);border-radius:13px;padding:12px;width:100%;font-weight:700;margin-top:6px}
+.card{box-shadow:0 2px 8px #5c141c0f;background:#fff;border-radius:13px;padding:15px;margin-bottom:10px;overflow-wrap:anywhere}
+.amt{color:var(--g);font-weight:600;margin-top:6px}
+.del{border:0;background:none;padding:8px 0 0;font-size:12px;color:var(--mut)}
+.primary{background:var(--g);color:#fff;border:0;border-radius:13px;padding:15px;font-weight:700;margin:8px 16px}
+nav{display:flex;background:#fff;border-top:1px solid #eee3dd;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;font-size:11px;color:#777;min-height:48px}
+nav button span{display:block;font-size:21px}nav button[aria-pressed=true]{color:var(--g);font-weight:700}
+</style>
+<header><b>♡ SỔ NỢ ÂN TÌNH</b><div class="mut">Ghi nhớ ân tình · Trọn vẹn nghĩa thân</div></header>
+<main id="view"></main>
+<button class="primary" id="open">＋ Ghi một ân tình mới</button>
+<nav>
+<button data-tab="home" aria-pressed="true"><span>⌂</span>Tổng quan</button>
+<button data-tab="ledger" aria-pressed="false"><span>▤</span>Sổ nợ</button>
+<button data-tab="contacts" aria-pressed="false"><span>♙</span>Danh bạ</button>
+<button data-tab="profile" aria-pressed="false"><span>⚙</span>Cá nhân</button>
+</nav>
+</div>
+
+<style>
+#sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:2}
+#form{max-width:520px;margin:0 auto;padding:20px 20px 40px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend,.lb{display:block;font-weight:700;color:var(--g);margin:15px 0 8px;padding:0}
+.tx{display:block;min-width:0;min-height:50px;-webkit-appearance:none;appearance:none;width:100%;font-size:16px;padding:13px;border-radius:10px;border:1px solid #dccac3;background:#fff;color:#3a2422}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch label{flex:1 0 30%;position:relative}
+.ch input{position:absolute;opacity:0}
+.ch span{display:block;text-align:center;background:#fff;border:1px solid #e8d9d3;border-radius:9px;padding:11px;color:var(--g)}
+.ch input:checked+span{background:var(--g);color:#fff}
+.ch input:focus-visible+span{outline:2px solid #c48a2c}
+#form .primary{width:100%;margin:18px 0 0}#close{width:100%;border:0;background:none;padding:16px}
+#err{color:#a12b1c;margin-top:10px}
+</style>
+<div id="sheet" hidden><form id="form" novalidate>
+<h1>Thêm ân tình</h1>
+<label class="lb" for="name">Tên người liên quan</label><input class="tx" id="name" maxlength="60" placeholder="Nhập họ và tên">
+<fieldset><legend>Sự kiện</legend><div class="ch" id="event"></div></fieldset>
+<fieldset><legend>Chiều ân tình</legend><div class="ch" id="direction"></div></fieldset>
+<fieldset><legend>Hình thức</legend><div class="ch" id="type"></div></fieldset>
+<label class="lb" for="amount">Giá trị ước tính (VNĐ)</label><input class="tx" id="amount" inputmode="numeric" maxlength="15" placeholder="Ví dụ: 500000">
+<label class="lb" for="date">Ngày diễn ra</label><input class="tx" id="date" type="date" min="1900-01-01">
+<label class="lb" for="note">Ghi chú</label><textarea class="tx" id="note" rows="3" maxlength="500" placeholder="Ghi lại chi tiết ân tình..."></textarea>
+<div id="err" role="alert"></div>
+<button class="primary">Lưu sự kiện</button>
+<button type="button" id="close">Đóng biểu mẫu</button>
+</form></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const app=initializeApp({
+  apiKey:"AIzaSyDvD87cbqDwqZ6lhyVsKeW4ezHfj4afqe8",
+  authDomain:"snat-ac06a.firebaseapp.com",
+  projectId:"snat-ac06a",
+  storageBucket:"snat-ac06a.firebasestorage.app",
+  messagingSenderId:"560075655528",
+  appId:"1:560075655528:web:72f62094941610e0e1eedd"
+});
+const auth=getAuth(app),db=getFirestore(app);
+auth.languageCode='vi';
+let user=null,stops=[];
+const recs=()=>collection(db,'users',user.uid,'records'),ref=id=>doc(db,'users',user.uid,'records',id),me=()=>doc(db,'users',user.uid);
+const failed=()=>alert('Chưa lưu được lên máy chủ. Hãy kiểm tra mạng và thử lại.');
+const $=i=>document.getElementById(i);
+let records=[],tab='home',who=null,flash='',avatar='';
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const key=x=>String(x.date).split('/').reverse().map(v=>v.padStart(2,'0')).join('');
+const sort=()=>records.sort((a,b)=>key(b).localeCompare(key(a)));
+const money=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
+const el=(t,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;return e};
+const box=(c,...k)=>{const d=el('div',null,c);d.append(...k);return d};
+const total=(l,d)=>l.filter(x=>x.direction===d).reduce((s,x)=>s+x.amount,0);
+
+for(const [id,opts] of Object.entries({event:['Mừng cưới','Phúng viếng','Tân gia','Giúp đỡ','Quà tặng','Khác'],direction:['Nhận','Cho'],type:['Tiền mặt','Phi tiền tệ']})){
+  opts.forEach((o,i)=>{const l=el('label'),r=el('input');r.type='radio';r.name=id;r.value=o;r.defaultChecked=!i;l.append(r,el('span',o));$(id).append(l)});
+}
+const empty=()=>el('p','Sổ còn trống. Chạm "Ghi một ân tình mới" để bắt đầu.','mut');
+
+function input(box,label,type,value){
+  const l=el('label',label),i=el('input',null,'tx');i.type=type;i.value=value;i.id='f'+(++input.n);l.htmlFor=i.id;box.append(l,i);return i;
+}
+input.n=0;
+const iso=x=>String(x.date).split('/').reverse().map(v=>v.padStart(2,'0')).join('-');
+function editPerson(V){
+  const back=el('button','‹ Danh bạ','back');back.type='button';back.onclick=()=>{who=null;draw()};
+  const top=box('card'),nameIn=input(top,'Tên','text',who);nameIn.maxLength=60;
+  V.append(back,el('h1','Sửa thông tin'),top);
+  const rows=records.filter(x=>x.name===who).map(x=>{
+    const c=box('card',el('b',x.event+' · '+x.direction));
+    const amt=input(c,'Số tiền (VNĐ)','text',x.amount);amt.inputMode='numeric';
+    const date=input(c,'Ngày','date',iso(x));date.max=today();date.min='1900-01-01';
+    V.append(c);return {x,amt,date};
+  });
+  const msg=el('div',null,'amt');msg.setAttribute('role','alert');
+  const ok=el('button','Lưu thay đổi','primary wide');ok.type='button';
+  ok.onclick=()=>{
+    const name=nameIn.value.trim();
+    if(!name){msg.textContent='Tên không được để trống.';return}
+    const next=rows.map(o=>({amount:Number(o.amt.value.replace(/[.,\s]/g,'')),day:o.date.value}));
+    if(next.some(n=>!(n.amount>0))){msg.textContent='Số tiền phải lớn hơn 0 (chỉ gồm chữ số).';return}
+    if(next.some(n=>!n.day||n.day>today()||n.day<'1900-01-01')){msg.textContent='Ngày chưa hợp lệ (không sau hôm nay).';return}
+    if(name!==who&&records.some(x=>x.name===name)&&ok.dataset.sure!==name){ok.dataset.sure=name;msg.textContent='Đã có người tên "'+name+'". Bấm Lưu lần nữa để gộp hai người.';return}
+    rows.forEach((o,i)=>{o.x.name=name;o.x.amount=next[i].amount;o.x.date=next[i].day.split('-').reverse().join('/')});
+    who=name;flash='Đã lưu.';const batch=writeBatch(db);rows.forEach(({x})=>{const {id,...data}=x;batch.set(ref(id),data)});batch.commit().catch(failed);draw();
+  };
+  V.append(msg,ok);
+  msg.textContent=flash;flash='';
+}
+function avatarBox(){
+  const c=box('card'),img=el(avatar?'img':'div',avatar?null:'☺','photo');
+  if(avatar){img.src=avatar;img.alt='Ảnh đại diện'}
+  const file=el('input');file.type='file';file.accept='image/*';file.hidden=true;
+  const pick=el('button',avatar?'Đổi ảnh đại diện':'Chọn ảnh đại diện','pick');pick.type='button';pick.onclick=()=>file.click();
+  const msg=el('div',flash,'mut');flash='';
+  file.onchange=()=>{
+    const f=file.files[0];if(!f)return;
+    const url=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{
+      const cv=el('canvas'),n=Math.min(im.width,im.height);cv.width=cv.height=256;
+      cv.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,256,256);
+      avatar=cv.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);
+      setDoc(me(),{avatar},{merge:true}).catch(failed);
+      draw();
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);msg.textContent='Không đọc được ảnh này, hãy chọn ảnh khác.'};
+    im.src=url;
+  };
+  c.append(img,pick,file,msg);
+  if(avatar){
+    const rm=el('button','Gỡ ảnh','del');rm.type='button';
+    rm.onclick=()=>{avatar='';setDoc(me(),{avatar},{merge:true}).catch(failed);draw()};
+    c.append(rm);
+  }
+  return c;
+}
+function draw(){
+  sort();const V=$('view');V.textContent='';
+  if(tab==='home'){
+    const r=total(records,'Nhận'),g=total(records,'Cho');
+    V.append(el('h1','Tổng quan'),box('sum',el('div','TỔNG GIÁ TRỊ GHI NHẬN','mut'),el('div',money(r+g),'big'),
+      box('two',box('',el('div','● Đã nhận','mut'),el('div',money(r))),box('',el('div','● Đã cho','mut'),el('div',money(g))))));
+    if(r+g){
+      const bar=box('bar',el('i'));bar.firstChild.style.width=(r/(r+g)*100)+'%';V.querySelector('.sum').append(bar);
+    }
+    V.append(box('tiles',box('card',el('b',records.length),el('div','Lượt ghi nhận','mut')),box('card',el('b',new Set(records.map(x=>x.name)).size),el('div','Người thân quen','mut'))));
+    if(records.length){
+      const by={};for(const x of records)by[x.event]=(by[x.event]||0)+x.amount;
+      const list=Object.entries(by).sort((a,b)=>b[1]-a[1]),card=box('card');
+      for(const [name,sum] of list){
+        const t=box('track',el('i'));t.firstChild.style.width=(sum/list[0][1]*100)+'%';
+        card.append(box('',box('ev',el('span',name),el('span',money(sum))),t));
+        card.lastChild.style.margin='0 0 12px';
+      }
+      V.append(el('h2','Theo sự kiện'),card);
+    }
+    V.append(el('h2','Hoạt động gần đây'));
+    for(const x of records.slice(0,5))V.append(box('card row',el('div',x.name.trim().split(/\s+/).pop()[0].toUpperCase(),'ava'),box('mid',el('b',x.name),el('div',x.event+' · '+x.date,'mut')),el('div',(x.direction==='Nhận'?'+':'-')+money(x.amount),'amt')));
+    if(!records.length)V.append(empty());
+  }else if(tab==='ledger'){
+    V.append(el('h1','Sổ ghi chép'));
+    for(const x of records){
+      const del=el('button','Xoá','del');del.type='button';
+      del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Chạm lần nữa để xoá';return}deleteDoc(ref(x.id)).catch(failed)};
+      const c=box('card',el('b',x.name),el('div',x.event+' · '+x.type+' · '+x.date,'mut'),el('div',x.direction+': '+money(x.amount),'amt'));
+      if(x.note)c.append(el('div',x.note,'mut'));
+      c.append(del);V.append(c);
+    }
+    if(!records.length)V.append(empty());
+  }else if(tab==='contacts'){
+    if(who&&records.some(x=>x.name===who))editPerson(V);
+    else{
+      who=null;V.append(el('h1','Danh bạ ân tình'),el('div','Chạm vào một người để sửa.','mut'));
+      for(const p of new Set(records.map(x=>x.name))){
+        const l=records.filter(x=>x.name===p),c=el('button',null,'card tap');c.type='button';
+        c.append(el('b',p+' ›'),el('div',l.length+' lần ghi nhận','mut'),el('div','Nhận: '+money(total(l,'Nhận')),'amt'),el('div','Cho: '+money(total(l,'Cho')),'amt'));
+        c.onclick=()=>{who=p;draw();V.scrollTop=0};
+        V.append(c);
+      }
+      if(!records.length)V.append(empty());
+    }
+  }else{
+    V.append(el('h1','Cá nhân'),avatarBox(),box('card',el('b','Sổ của tôi'),el('div',user?.email||'','mut'),el('div','Dữ liệu được lưu theo tài khoản và đồng bộ giữa các máy.','mut')));
+    const out=el('button','Đăng xuất','pick');out.type='button';out.onclick=()=>signOut(auth);V.append(out);
+  }
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;who=null;draw()});
+$('open').onclick=()=>{if(!$('date').value)$('date').value=today();$('date').max=today();$('sheet').hidden=false};
+$('close').onclick=()=>{$('sheet').hidden=true};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const f=$('form'),name=$('name').value.trim(),amount=Number($('amount').value.replace(/[.,\s]/g,''));
+  if(!name||!(amount>0)){$('err').textContent='Hãy nhập tên và giá trị lớn hơn 0 (chỉ gồm chữ số).';return}
+  const day=$('date').value;
+  if(!day||day>today()||day<'1900-01-01'){$('err').textContent='Hãy chọn ngày hợp lệ, không sau hôm nay.';return}
+  const pick=n=>f.querySelector('input[name='+n+']:checked').value;
+  const item=({name,event:pick('event'),direction:pick('direction'),type:pick('type'),amount,date:day.split('-').reverse().join('/'),note:$('note').value.trim()});
+  setDoc(doc(recs()),item).catch(failed);
+  $('name').value=$('amount').value=$('note').value=$('date').value=$('err').textContent='';
+  $('sheet').hidden=true;tab='ledger';draw();
+};
+const msg=t=>$('amsg').textContent=t;
+const errors={'auth/invalid-credential':'Sai email hoặc mật khẩu.','auth/email-already-in-use':'Email này đã có tài khoản. Hãy bấm Đăng nhập.','auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự.','auth/invalid-email':'Email chưa đúng.','auth/missing-password':'Hãy nhập mật khẩu.','auth/popup-blocked':'Trình duyệt chặn cửa sổ đăng nhập. Hãy cho phép rồi thử lại.','auth/popup-closed-by-user':'','auth/unauthorized-domain':'Tên miền này chưa được cho phép trong Firebase.','auth/network-request-failed':'Không có mạng.'};
+const run=p=>{msg('');p.catch(e=>msg(errors[e.code]??'Lỗi: '+e.code))};
+$('google').onclick=()=>run(signInWithPopup(auth,new GoogleAuthProvider()));
+$('auth').onsubmit=e=>{e.preventDefault();run(signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value))};
+$('signup').onclick=()=>run(createUserWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value));
+$('reset').onclick=()=>run(sendPasswordResetEmail(auth,$('email').value.trim()).then(()=>msg('Nếu email đã đăng ký, thư đặt lại mật khẩu sẽ được gửi. Kiểm tra cả mục thư rác.')));
+$('inapp').hidden=!/Zalo|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+const loadFail=()=>alert('Không tải được sổ. Hãy kiểm tra mạng và tải lại trang.');
+onAuthStateChanged(auth,u=>{
+  stops.forEach(f=>f());stops=[];
+  user=u;records=[];avatar='';who=null;tab='home';flash='';
+  $('sheet').hidden=true;$('form').reset();$('pass').value='';
+  $('wait').hidden=true;$('login').hidden=!!u;$('gate').hidden=!!u;
+  draw();
+  if(!u)return;
+  stops=[
+    onSnapshot(recs(),s=>{records=s.docs.map(d=>({...d.data(),id:d.id}));draw()},loadFail),
+    onSnapshot(me(),d=>{avatar=d.data()?.avatar||'';if(tab==='profile')draw()},loadFail)
+  ];
+});
+</script>
+</body>
+</html>
